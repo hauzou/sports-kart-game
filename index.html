@@ -1,0 +1,430 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="theme-color" content="#0ea5e9">
+  <title>わくわくスポーツカート</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div id="app">
+    <!-- ===== Setup / Garage Screen ===== -->
+    <section id="setup-screen" class="screen active" aria-label="ガレージとコース選択">
+      <div class="setup-bg" aria-hidden="true">
+        <div class="checker-band checker-top"></div>
+        <div class="checker-band checker-bottom"></div>
+      </div>
+
+      <div class="setup-container">
+        <header class="setup-header">
+          <div class="title-block">
+            <div class="title-pill">小学生むけ スポーツカーレース</div>
+            <h1 class="game-title">
+              <span aria-hidden="true">🏎️</span>
+              わくわくスポーツカート
+            </h1>
+            <p class="game-subtitle">すきなくるま・いろをえらんで、1いをめざして かっ飛ばそう！</p>
+          </div>
+          <button type="button" id="mute-btn-setup" class="icon-btn" aria-label="おとのオン・オフ">
+            🔊 おと ON
+          </button>
+        </header>
+
+        <main class="setup-grid">
+          <!-- Left: Garage / Car Customization -->
+          <div class="panel garage-panel">
+            <div class="panel-heading">
+              <span class="panel-icon">🛠️</span>
+              <h2>マイスポーツカー ガレージ</h2>
+            </div>
+
+            <div class="showcase-wrap">
+              <canvas id="garage-canvas" aria-label="えらんだスポーツカーのプレビュー"></canvas>
+              <div class="showcase-info">
+                <div>
+                  <span id="preview-car-badge" class="car-badge">バランス</span>
+                  <div id="preview-car-name" class="preview-car-name">サンダーGT</div>
+                </div>
+                <button type="button" id="rev-btn" class="rev-btn">
+                  🔊 エンジンをふかす！
+                </button>
+              </div>
+            </div>
+
+            <div class="stats-card">
+              <div class="stat-row">
+                <span class="stat-label">⚡ スピード</span>
+                <div class="stat-track"><div id="stat-speed" class="stat-fill fill-speed"></div></div>
+                <span id="stat-speed-val" class="stat-num">4/10</span>
+              </div>
+              <div class="stat-row">
+                <span class="stat-label">🌀 まがりやすさ</span>
+                <div class="stat-track"><div id="stat-handling" class="stat-fill fill-handling"></div></div>
+                <span id="stat-handling-val" class="stat-num">4/10</span>
+              </div>
+              <div class="stat-row">
+                <span class="stat-label">🚀 かそく</span>
+                <div class="stat-track"><div id="stat-accel" class="stat-fill fill-accel"></div></div>
+                <span id="stat-accel-val" class="stat-num">4/10</span>
+              </div>
+            </div>
+
+            <div class="evo-card" id="evo-section">
+              <div class="evo-header">
+                <span class="evo-title">✨ スポーツカー しんか</span>
+                <button type="button" id="evolve-btn" class="evolve-btn">✨ しんかさせる！</button>
+              </div>
+              <div id="evo-selector" class="evo-stage-group" role="radiogroup" aria-label="しんかだんかい"></div>
+            </div>
+
+            <div class="upgrade-card" id="upgrade-section">
+              <div class="upgrade-header">
+                <span class="upgrade-title">🔧 カートきょうか（パワーアップ！）</span>
+                <button type="button" id="max-upgrades-btn" class="max-upg-btn">⚡ ぜんぶMAX！</button>
+              </div>
+              <div id="upgrade-selector" class="upgrade-list"></div>
+            </div>
+
+            <div class="custom-group">
+              <div class="custom-label">くるまのタイプ</div>
+              <div id="model-selector" class="model-grid" role="radiogroup" aria-label="くるまのタイプ"></div>
+            </div>
+
+            <div class="custom-group">
+              <div class="color-pair-header">
+                <div class="custom-label">ボディのいろ①（メイン）</div>
+                <span id="two-tone-label" class="two-tone-pill">ファイヤーレッド × サンシャインイエロー</span>
+              </div>
+              <div id="color-selector" class="color-grid" role="radiogroup" aria-label="ボディのいろ メイン"></div>
+            </div>
+
+            <div class="custom-group">
+              <div class="custom-label">ボディのいろ②（サブ・ウイング＆ライン）</div>
+              <div id="sub-color-selector" class="color-grid" role="radiogroup" aria-label="ボディのいろ サブ"></div>
+            </div>
+
+            <div class="custom-split">
+              <div class="custom-group">
+                <div class="custom-label">もよう（デカール）</div>
+                <div id="decal-selector" class="pill-group" role="radiogroup" aria-label="もよう"></div>
+              </div>
+              <div class="custom-group">
+                <div class="custom-label">ホイールのいろ</div>
+                <div id="wheel-selector" class="pill-group" role="radiogroup" aria-label="ホイールのいろ"></div>
+              </div>
+            </div>
+
+            <div class="custom-group">
+              <div class="custom-label">ゼッケンばんごう</div>
+              <div id="number-selector" class="pill-group number-pills" role="radiogroup" aria-label="ゼッケンばんごう"></div>
+            </div>
+          </div>
+
+          <!-- Right: Course & Rules -->
+          <div class="panel course-panel">
+            <div class="panel-heading">
+              <span class="panel-icon">🏁</span>
+              <h2>コース ＆ ルール</h2>
+            </div>
+
+            <div class="custom-group">
+              <div class="custom-label">プレイにんずう</div>
+              <div id="mode-selector" class="mode-toggle-group" role="radiogroup" aria-label="プレイにんずう">
+                <button type="button" class="mode-btn selected" data-mode="1" aria-pressed="true">👤 1人で あそぶ</button>
+                <button type="button" class="mode-btn" data-mode="2" aria-pressed="false">👥 2人で あそぶ</button>
+              </div>
+            </div>
+
+            <div id="p2-setup-box" class="p2-setup-box hidden">
+              <div class="p2-setup-header">
+                <span class="p2-badge">💎 2P のくるま</span>
+                <span id="p2-car-summary" class="p2-car-summary">サイバーウイング</span>
+              </div>
+              <div class="p2-keys-hint">
+                <span><strong>1P（ひだり）:</strong> W A S D ＋ スペース</span>
+                <span><strong>2P（みぎ）:</strong> ↑ ← ↓ → ＋ Enter</span>
+              </div>
+              <div class="custom-group p2-compact-group">
+                <div class="custom-label">2P くるまタイプ</div>
+                <div id="p2-model-selector" class="pill-group" role="radiogroup" aria-label="2P くるまタイプ"></div>
+              </div>
+              <div class="custom-group p2-compact-group">
+                <div class="custom-label">2P いろ①（メイン）</div>
+                <div id="p2-color-selector" class="color-grid p2-color-grid" role="radiogroup" aria-label="2P メインカラー"></div>
+              </div>
+              <div class="custom-group p2-compact-group">
+                <div class="custom-label">2P いろ②（サブ）</div>
+                <div id="p2-sub-color-selector" class="color-grid p2-color-grid" role="radiogroup" aria-label="2P サブカラー"></div>
+              </div>
+            </div>
+
+            <div class="custom-group">
+              <div class="custom-label">はしるコースをえらぼう</div>
+              <div id="course-selector" class="course-list" role="radiogroup" aria-label="コース選択"></div>
+            </div>
+
+            <div class="rules-grid">
+              <div class="custom-group">
+                <div class="custom-label">しゅうかいすう</div>
+                <div id="lap-selector" class="pill-group">
+                  <button type="button" class="pill-btn" data-laps="2" aria-pressed="false">2しゅう</button>
+                  <button type="button" class="pill-btn selected" data-laps="3" aria-pressed="true">3しゅう</button>
+                </div>
+              </div>
+              <div class="custom-group">
+                <div class="custom-label">ライバルのつよさ</div>
+                <div id="difficulty-selector" class="pill-group"></div>
+              </div>
+            </div>
+
+            <label class="auto-accel-box" for="auto-accel-toggle">
+              <input type="checkbox" id="auto-accel-toggle">
+              <span class="toggle-track"><span class="toggle-thumb"></span></span>
+              <span class="toggle-text">
+                <strong>オートアクセル（じどうで はしる）</strong>
+                <small>ハンドル（← →）とアイテムだけでも らくちんに あそべるよ！</small>
+              </span>
+            </label>
+
+            <label class="auto-accel-box" for="smart-steer-toggle">
+              <input type="checkbox" id="smart-steer-toggle">
+              <span class="toggle-track"><span class="toggle-thumb"></span></span>
+              <span class="toggle-text">
+                <strong>ハンドルアシスト（コースからはずれにくい）</strong>
+                <small>カーブをたすけてくれるから かんたんに まがれるよ！</small>
+              </span>
+            </label>
+
+            <div class="controls-card">
+              <div class="controls-title">🎮 そうさほうほう</div>
+              <div class="controls-list">
+                <div class="ctrl-item"><kbd>↑</kbd> / <kbd>W</kbd><span>アクセル（すすむ）</span></div>
+                <div class="ctrl-item"><kbd>←</kbd><kbd>→</kbd> / <kbd>A</kbd><kbd>D</kbd><span>ハンドル（まがる）</span></div>
+                <div class="ctrl-item"><kbd>↓</kbd> / <kbd>S</kbd><span>ブレーキ（ゆっくり）</span></div>
+                <div class="ctrl-item"><kbd>スペース</kbd> / <kbd>Enter</kbd><span>アイテムをつかう！</span></div>
+              </div>
+              <div class="controls-tip">💡 「GO!!」のしゅんかんに アクセルをおすと <strong>スタートダッシュ！</strong></div>
+              <div class="controls-tip controls-tip-mobile">📱 スマホでは がめんしたの とうめい（クリア）ボタンで そうさできるよ！</div>
+            </div>
+
+            <button type="button" id="start-race-btn" class="start-race-btn">
+              🏁 レーススタート！
+            </button>
+          </div>
+        </main>
+      </div>
+    </section>
+
+    <!-- ===== Race Screen ===== -->
+    <section id="race-screen" class="screen" aria-label="レースがめん">
+      <canvas id="race-canvas"></canvas>
+
+      <div class="race-hud">
+        <!-- Top Bar -->
+        <div class="hud-top">
+          <div id="hud-item-slot" class="hud-item-slot empty" aria-label="アイテム">
+            <div class="item-box-inner">
+              <span id="hud-item-icon" class="item-icon">？</span>
+            </div>
+            <div class="item-meta">
+              <div id="hud-item-name" class="item-name">アイテムなし</div>
+              <div class="item-hint">[スペース] でつかう</div>
+            </div>
+          </div>
+
+          <div class="hud-center-pills">
+            <div class="hud-pill hud-level">
+              <span id="hud-course-level" class="pill-val">Lv.1</span>
+            </div>
+            <div class="hud-pill hud-lap">
+              <span class="pill-tag">ラップ</span>
+              <span id="hud-lap" class="pill-val">1 / 3</span>
+            </div>
+            <div class="hud-pill hud-time">
+              <span class="pill-tag">タイム</span>
+              <span id="hud-time" class="pill-val">00:00.0</span>
+            </div>
+            <div class="hud-pill hud-coins">
+              <span aria-hidden="true">🪙</span>
+              <span id="hud-coins" class="pill-val">0 / 10</span>
+            </div>
+          </div>
+
+          <div class="hud-top-right">
+            <div class="hud-actions-col">
+              <button type="button" id="pause-btn" class="hud-circle-btn" aria-label="ポーズ">⏸</button>
+              <button type="button" id="mute-btn-race" class="hud-circle-btn" aria-label="おとのオン・オフ">🔊</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Side Minimap (Mario Kart style) -->
+        <div class="minimap-box">
+          <canvas id="minimap-canvas" width="128" height="128" aria-label="コースマップ"></canvas>
+        </div>
+
+        <!-- Curve Warning Sign -->
+        <div id="curve-warning" class="curve-warning" aria-hidden="true"></div>
+
+        <!-- Center Dynamic Banner -->
+        <div id="race-banner" class="race-banner" aria-live="assertive"></div>
+
+        <!-- Item Get Reveal Popup -->
+        <div id="item-reveal-popup" class="item-reveal-popup" aria-live="polite" aria-hidden="true">
+          <div id="item-reveal-badge" class="item-reveal-badge">🎉 ゲット！</div>
+          <div class="item-reveal-body">
+            <span id="item-reveal-icon" class="item-reveal-icon">🍄</span>
+            <div class="item-reveal-text">
+              <div id="item-reveal-name" class="item-reveal-name">ターボダッシュ</div>
+              <div id="item-reveal-desc" class="item-reveal-desc">ぐーんとスピードアップ！</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Split-Screen Divider & 2P HUD (shown only in 2P mode) -->
+        <div id="split-divider" class="split-divider" aria-hidden="true">
+          <span class="split-tag split-tag-p1">1P</span>
+          <span class="split-tag split-tag-p2">2P</span>
+        </div>
+
+        <div id="p2-hud" class="p2-hud" aria-hidden="true">
+          <div id="p2-item-slot" class="hud-item-slot empty p2-item-slot" aria-label="2P アイテム">
+            <div class="item-box-inner">
+              <span id="p2-item-icon" class="item-icon">？</span>
+            </div>
+            <div class="item-meta">
+              <div id="p2-item-name" class="item-name">2P アイテムなし</div>
+              <div class="item-hint">[Enter] でつかう</div>
+            </div>
+          </div>
+
+          <div id="p2-item-reveal" class="p2-item-reveal" aria-live="polite">
+            <span id="p2-item-reveal-icon" class="p2-reveal-icon">🍄</span>
+            <span id="p2-item-reveal-text" class="p2-reveal-text">ターボダッシュ！</span>
+          </div>
+
+          <div class="p2-bottom-hud">
+            <div id="p2-lap" class="p2-lap-pill">1 / 3</div>
+            <div id="p2-rank" class="rank-badge rank-1 p2-rank-badge">
+              <span id="p2-rank-num" class="rank-num">1</span>
+              <span class="rank-suffix">い</span>
+            </div>
+            <div class="speed-gauge p2-speed-gauge">
+              <div class="speed-readout">
+                <span id="p2-speed" class="speed-num">0</span>
+                <span class="speed-unit">km/h</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Bottom Bar -->
+        <div class="hud-bottom">
+          <div class="hud-bottom-left">
+            <div id="hud-rank" class="rank-badge rank-1">
+              <span id="hud-rank-num" class="rank-num">1</span>
+              <span class="rank-suffix">い</span>
+              <span id="hud-rank-total" class="rank-total">/ 12だい</span>
+            </div>
+            <div class="touch-pad touch-steer">
+              <button type="button" id="btn-left" class="touch-btn clear-btn" aria-label="ひだりへまがる">
+                <span class="touch-icon">◀</span>
+              </button>
+              <button type="button" id="btn-right" class="touch-btn clear-btn" aria-label="みぎへまがる">
+                <span class="touch-icon">▶</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="hud-bottom-right">
+            <div class="touch-pad touch-drive">
+              <button type="button" id="btn-item" class="touch-btn clear-btn touch-item-btn" aria-label="アイテムをつかう">
+                <span class="touch-icon" id="btn-item-icon">🎁</span>
+                <span class="touch-sub">アイテム</span>
+              </button>
+              <button type="button" id="btn-brake" class="touch-btn clear-btn touch-brake-btn" aria-label="ブレーキ">
+                <span class="touch-icon">▼</span>
+                <span class="touch-sub">ブレーキ</span>
+              </button>
+              <button type="button" id="btn-accel" class="touch-btn clear-btn touch-accel-btn" aria-label="アクセル">
+                <span class="touch-icon">GO</span>
+                <span class="touch-sub">アクセル</span>
+              </button>
+            </div>
+            <div class="speed-card">
+              <div class="speed-value-row">
+                <span id="hud-speed" class="speed-num">0</span>
+                <span class="speed-unit">km/h</span>
+              </div>
+              <div class="boost-track">
+                <div id="hud-boost-bar" class="boost-fill"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Pause Overlay -->
+      <div id="pause-overlay" class="pause-overlay" role="dialog" aria-modal="true" aria-label="ポーズメニュー">
+        <div class="pause-card">
+          <h2>⏸ おやすみちゅう</h2>
+          <div class="pause-actions">
+            <button type="button" id="resume-btn" class="primary-btn">▶ つづける</button>
+            <button type="button" id="restart-race-btn" class="secondary-btn">🔄 やりなおす</button>
+            <button type="button" id="quit-garage-btn" class="secondary-btn">🏎️ ガレージにもどる</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== Result Screen ===== -->
+    <section id="result-screen" class="screen" aria-label="レースけっか">
+      <canvas id="confetti-canvas" aria-hidden="true"></canvas>
+
+      <div class="result-card">
+        <div id="result-trophy" class="result-trophy" aria-hidden="true">🏆</div>
+        <h2 id="result-headline" class="result-headline">1い ゴール！おめでとう！</h2>
+        <div class="result-time-row">
+          <span class="result-course-tag" id="result-course-tag">ひだまりサーキット</span>
+          <span id="result-player-time" class="result-time">00:00.0</span>
+          <span id="result-new-record" class="new-record-badge hidden">✨ ベストタイム！</span>
+        </div>
+
+        <div class="leaderboard-wrap">
+          <div class="leaderboard-title">🏁 じゅんい はっぴょう</div>
+          <table class="leaderboard-table">
+            <thead>
+              <tr>
+                <th>じゅんい</th>
+                <th>レーサー</th>
+                <th>くるま</th>
+                <th>タイム</th>
+              </tr>
+            </thead>
+            <tbody id="result-leaderboard"></tbody>
+          </table>
+        </div>
+
+        <div class="result-actions">
+          <button type="button" id="next-level-btn" class="primary-btn result-btn-next hidden">
+            ➡ つぎのレベルへ！
+          </button>
+          <button type="button" id="retry-race-btn" class="start-race-btn result-btn-primary">
+            🔄 もういちどはしる
+          </button>
+          <button type="button" id="back-garage-btn" class="secondary-btn result-btn-secondary">
+            🏎️ くるま・コースをえらぶ
+          </button>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <script src="data.js" defer></script>
+  <script src="sound.js" defer></script>
+  <script src="carRenderer.js" defer></script>
+  <script src="game.js" defer></script>
+</body>
+</html>
